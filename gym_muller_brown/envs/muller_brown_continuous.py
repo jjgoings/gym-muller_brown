@@ -1,12 +1,12 @@
-import gym
+import gymnasium as gym
 import numpy as np
 import matplotlib.pyplot as plt
 from itertools import product
-from gym import error, spaces, utils
-from gym.utils import seeding
+from gymnasium import error, spaces, utils
+from gymnasium.utils import seeding
 
 class MullerBrownContinuousEnv(gym.Env):
-    metadata = {'render.modes': ['human']}
+    metadata = {'render_modes': ['human']}
 
     def __init__(self):
 
@@ -103,22 +103,25 @@ class MullerBrownContinuousEnv(gym.Env):
             self.set_state(new_state)
             new_energy = self.energy(new_state)
             reward = old_energy - new_energy
-            return new_state, reward, done, {} 
+            return new_state, reward, done, False, {} 
 
         else:
             reward = -1e2 # penalize off-grid moves
-            return self.agent_position, reward, done, {}
+            return self.agent_position, reward, done, False, {}
 
-    def reset(self):
+    def reset(self, seed=None, options=None):
+        super().reset(seed=seed)
+        if seed is not None:
+            self.observation_space.seed(seed)
         new_position = self.observation_space.sample() 
         self.set_state(new_position)
-        return self.agent_position
+        return self.agent_position, {}
 
 if __name__ == '__main__':
     env = MullerBrownContinuousEnv()
 
     for _ in range(10):
-        obs,reward,_,_ = env.step(env.action_space.sample())
+        obs,reward,_,_,_ = env.step(env.action_space.sample())
         print(obs,reward)
         env.render()
         plt.pause(0.01)

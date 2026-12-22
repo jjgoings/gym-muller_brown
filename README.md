@@ -5,7 +5,7 @@
 </p>
 
 This environment discretizes the 2D Müller-Brown potential and incorporates it into
-an OpenAI Gym compatible format. At the moment, the environment is essentially a
+a [Gymnasium](https://gymnasium.farama.org) (formerly OpenAI Gym) compatible format. At the moment, the environment is essentially a
 GridWorld variant, except there is no pre-set endpoint to an episode, so the
 agent can, in principle, move around the potential energy surface indefinitely.
 
@@ -13,7 +13,7 @@ One of the future goals is to add a continuous-space Müller-Brown potential env
 
 Requirements:
 - Python 3.5+
-- OpenAI Gym
+- Gymnasium
 - NumPy
 - Matplotlib 
 
@@ -31,10 +31,10 @@ pip install -e .
 Here is an example of loading and rendering the environment:
 
 ```
-import gym
+import gymnasium as gym
 import matplotlib.pyplot as plt
 
-env = gym.make('gym_muller_brown:MullerBrownDiscrete-v0',m=8,n=8)
+env = gym.make('gym_muller_brown:MullerBrownDiscrete-v0',m=8,n=8).unwrapped
 env.render()
 plt.show()
 ```
@@ -111,11 +111,11 @@ There is a global minimum at `(x,y) = (-0.558,1.442)` with an energy `E = -146.6
 Here is a simple Q-learning example on a 9 by 9 discretization of the Müller Brown PES
 
 ```
-import gym
+import gymnasium as gym
 import numpy as np 
 import matplotlib.pyplot as plt 
 
-env = gym.make('gym_muller_brown:MullerBrownDiscrete-v0',m=9,n=9)
+env = gym.make('gym_muller_brown:MullerBrownDiscrete-v0',m=9,n=9).unwrapped
 
 # define the agent's policy (argmax of Q function)
 def policy(Q, state):
@@ -134,7 +134,7 @@ steps_per_episode = 50
 episode_rewards = []
 for episode in range(max_episode):
 
-    observation = env.reset()
+    observation, info = env.reset()
     initial_energy = env.energy(observation)
 
     total_reward = 0
@@ -148,7 +148,7 @@ for episode in range(max_episode):
             # choose random action
             action = env.action_space.sample()
 
-        new_observation, reward, done, info = env.step(action)
+        new_observation, reward, done, truncated, info = env.step(action)
         total_reward += reward
 
         new_action = policy(Q, new_observation) # Q learning always take argmax
